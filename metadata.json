@@ -1,0 +1,6 @@
+{
+  "name": "matrika | پروپوزال جامع ایده — Hackathon ID",
+  "description": "پروپوزال جامع پلتفرم یکپارچه ارتباطات ابری ماتریکا (Cloud Connectivity Platform) — نسخه ماژولار و بهینه‌شده برای نمایش تعاملی و چاپ A4.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

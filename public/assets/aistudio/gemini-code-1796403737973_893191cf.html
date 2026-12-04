@@ -1,0 +1,964 @@
+<!-- ==================== Matrika High-Level Architecture Component ==================== -->
+<style>
+  .ma-board {
+    direction: ltr;
+    text-align: left;
+    font-family: Arial, Helvetica, YekanBakh, sans-serif;
+    color: var(--ink, #203c50);
+    background: var(--card, #ffffff);
+    border: 1px solid var(--line, #dce6ee);
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 10px 28px rgba(16, 47, 74, 0.08);
+    max-width: 1280px;
+    margin: 0 auto;
+    box-sizing: border-box;
+  }
+  .ma-board *, .ma-board *::before, .ma-board *::after {
+    box-sizing: border-box;
+  }
+
+  /* Header */
+  .ma-header {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+    border-bottom: 1.5px solid var(--line, #dce6ee);
+  }
+  .ma-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding-right: 16px;
+    border-right: 1.5px solid var(--line, #dce6ee);
+    flex: none;
+  }
+  .ma-logo-text {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.6px;
+    color: var(--n, #102f4a);
+  }
+  .ma-logo-text span { color: var(--g, #008b62); }
+  .ma-logo-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--mint, #5ce2b2);
+    display: inline-block;
+    margin-left: 2px;
+  }
+  .ma-title-wrap h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--n, #102f4a);
+    line-height: 1.2;
+    display: block;
+  }
+  .ma-title-wrap p {
+    margin: 3px 0 0;
+    font-size: 12px;
+    color: var(--muted, #586e81);
+    text-align: left;
+  }
+
+  /* 3-Column Main Layout */
+  .ma-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.88fr) minmax(0, 2.45fr) minmax(0, 1.12fr);
+    gap: 12px;
+    align-items: stretch;
+  }
+  .ma-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  /* Generic Cards */
+  .ma-card {
+    background: #ffffff;
+    border: 1px solid var(--line, #dce6ee);
+    border-radius: 11px;
+    padding: 11px 12px;
+  }
+  .ma-card.grow { flex: 1; display: flex; flex-direction: column; }
+  .ma-card-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--n, #102f4a);
+    margin: 0 0 9px;
+  }
+  .ma-card-head .ma-sub {
+    font-weight: 600;
+    font-size: 11.5px;
+    color: var(--muted, #586e81);
+  }
+  .ma-accent-bar {
+    width: 4px;
+    height: 15px;
+    border-radius: 99px;
+    background: linear-gradient(180deg, var(--b, #005baa), var(--g, #008b62));
+    flex: none;
+  }
+  .ma-ico {
+    width: 17px;
+    height: 17px;
+    flex: none;
+    color: var(--b, #005baa);
+  }
+  .ma-ico.g { color: var(--g, #008b62); }
+  .ma-ico.n { color: var(--n, #102f4a); }
+
+  /* What It Is */
+  .ma-what-text {
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.55;
+    color: var(--ink, #203c50);
+    text-align: left;
+  }
+
+  /* Core Capabilities */
+  .ma-cap-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    flex: 1;
+    justify-content: space-between;
+  }
+  .ma-cap-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    background: #f8fbfd;
+    border: 1px solid var(--line, #dce6ee);
+    border-left: 3px solid var(--g, #008b62);
+    border-radius: 8px;
+    padding: 7px 8px;
+  }
+  .ma-cap-item:nth-child(odd) { border-left-color: var(--b, #005baa); }
+  .ma-cap-item svg { width: 18px; height: 18px; flex: none; margin-top: 2px; color: var(--g, #008b62); }
+  .ma-cap-item:nth-child(odd) svg { color: var(--b, #005baa); }
+  .ma-cap-item b { display: block; font-size: 11px; color: var(--n, #102f4a); line-height: 1.25; }
+  .ma-cap-item span { display: block; font-size: 9.8px; color: var(--muted, #586e81); line-height: 1.35; margin-top: 2px; }
+
+  /* Center Column — System Architecture */
+  .ma-arch-shell {
+    background: #fbfdff;
+    border: 1px solid #c7dfef;
+    border-radius: 12px;
+    padding: 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    height: 100%;
+  }
+
+  /* Control Plane */
+  .ma-plane {
+    border-radius: 10px;
+    padding: 9px 10px;
+  }
+  .ma-plane.control {
+    background: var(--soft, #edf5fb);
+    border: 1px solid #c3dcef;
+    border-top: 3px solid var(--b, #005baa);
+  }
+  .ma-plane.data {
+    background: var(--soft-g, #eff8f4);
+    border: 1px solid #bae2d1;
+    border-top: 3px solid var(--g, #008b62);
+  }
+  .ma-plane.infra {
+    background: #f4f8fb;
+    border: 1px solid var(--line, #dce6ee);
+    border-top: 3px solid var(--n, #102f4a);
+  }
+
+  .ma-ctrl-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .ma-mini-box {
+    background: #ffffff;
+    border: 1px solid #cfe0ee;
+    border-radius: 8px;
+    padding: 7px 4px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 3px;
+  }
+  .ma-mini-box svg { width: 17px; height: 17px; color: var(--b, #005baa); flex: none; }
+  .ma-mini-box b { font-size: 9.6px; color: var(--n, #102f4a); line-height: 1.25; }
+  .ma-mini-box small { font-size: 8.4px; color: var(--muted, #586e81); line-height: 1.25; }
+
+  /* Bidirectional Channel Connector */
+  .ma-channel-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 0 24px;
+  }
+  .ma-channel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 9.5px;
+    font-weight: 700;
+    color: var(--n, #102f4a);
+    line-height: 1.3;
+  }
+  .ma-channel span { color: var(--muted, #586e81); font-weight: 600; display: block; font-size: 8.8px; }
+  .ma-arrow-pill {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--soft, #edf5fb);
+    border: 1px solid #bfd8eb;
+    color: var(--b, #005baa);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 12px;
+    flex: none;
+  }
+  .ma-arrow-pill.g {
+    background: var(--soft-g, #eff8f4);
+    border-color: #b2decb;
+    color: var(--g, #008b62);
+  }
+
+  /* Data Plane 3-Part Grid */
+  .ma-data-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.48fr) minmax(0, 1.02fr) minmax(0, 0.9fr);
+    gap: 8px;
+  }
+  .ma-subpanel {
+    background: #ffffff;
+    border: 1px solid #c3e3d5;
+    border-radius: 9px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+  }
+  .ma-subpanel-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10.6px;
+    font-weight: 800;
+    color: var(--n, #102f4a);
+    margin-bottom: 7px;
+    line-height: 1.25;
+  }
+  .ma-subpanel-head small { display: block; font-weight: 600; font-size: 9px; color: var(--muted, #586e81); }
+  .ma-edge-nodes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+    margin-top: auto;
+  }
+  .ma-edge-node {
+    background: #f6fbf9;
+    border: 1px solid #cce7db;
+    border-radius: 7px;
+    padding: 6px 4px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .ma-edge-node svg { width: 16px; height: 16px; color: var(--g, #008b62); }
+  .ma-edge-node b { font-size: 9.2px; color: var(--n, #102f4a); line-height: 1.2; }
+  .ma-edge-node small { font-size: 8px; color: var(--muted, #586e81); line-height: 1.2; }
+
+  .ma-checks {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 9.6px;
+    color: var(--ink, #203c50);
+    line-height: 1.3;
+  }
+  .ma-checks li {
+    display: flex;
+    align-items: flex-start;
+    gap: 5px;
+  }
+  .ma-checks li::before {
+    content: "✓";
+    color: var(--g, #008b62);
+    font-weight: 800;
+    flex: none;
+  }
+
+  .ma-exp-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: auto;
+  }
+  .ma-exp-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #f7fbfd;
+    border: 1px solid var(--line, #dce6ee);
+    border-radius: 6px;
+    padding: 4px 6px;
+    font-size: 9.4px;
+    font-weight: 700;
+    color: var(--n, #102f4a);
+  }
+  .ma-exp-row svg { width: 13px; height: 13px; color: var(--b, #005baa); flex: none; }
+
+  /* Agents & Clients Row */
+  .ma-endpoints-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 128px minmax(0, 1fr);
+    gap: 6px;
+    align-items: center;
+  }
+  .ma-ep-card {
+    background: #ffffff;
+    border: 1px solid #c9ddeb;
+    border-radius: 9px;
+    padding: 8px 9px;
+  }
+  .ma-ep-body {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 9px;
+    align-items: center;
+  }
+  .ma-os-badges {
+    display: grid;
+    grid-template-columns: repeat(2, 24px);
+    gap: 5px;
+  }
+  .ma-os-pill {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: var(--soft, #edf5fb);
+    border: 1px solid #cbe0f0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--b, #005baa);
+  }
+  .ma-os-pill svg { width: 14px; height: 14px; }
+  .ma-ep-card .ma-checks { font-size: 9px; gap: 2.5px; }
+
+  .ma-tunnel-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 4px;
+  }
+  .ma-tunnel-line {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .ma-tunnel-line::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    top: 50%;
+    border-top: 2px dashed var(--g, #008b62);
+    z-index: 0;
+  }
+  .ma-lock-badge {
+    position: relative;
+    z-index: 1;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--b, #005baa), var(--g, #008b62));
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 3px 8px rgba(0, 139, 98, 0.28);
+  }
+  .ma-lock-badge svg { width: 14px; height: 14px; }
+  .ma-tunnel-link b { font-size: 9px; color: var(--n, #102f4a); line-height: 1.2; }
+  .ma-tunnel-link small { font-size: 8px; color: var(--muted, #586e81); line-height: 1.2; }
+
+  /* Infrastructure Layer */
+  .ma-infra-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .ma-infra-item {
+    background: #ffffff;
+    border: 1px solid var(--line, #dce6ee);
+    border-radius: 8px;
+    padding: 6px 4px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .ma-infra-item svg { width: 17px; height: 17px; color: var(--b, #005baa); }
+  .ma-infra-item b { font-size: 9.2px; color: var(--n, #102f4a); line-height: 1.2; }
+  .ma-infra-item small { font-size: 8px; color: var(--muted, #586e81); line-height: 1.2; }
+
+  /* Right Column — Multi-Tenancy Tree */
+  .ma-tree-top {
+    background: linear-gradient(90deg, var(--n, #102f4a), var(--b, #005baa));
+    color: #ffffff;
+    font-size: 10.5px;
+    font-weight: 800;
+    text-align: center;
+    padding: 5px 10px;
+    border-radius: 7px;
+    width: 76%;
+    margin: 0 auto;
+  }
+  .ma-tree-branches {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin: 12px 0 9px;
+    position: relative;
+  }
+  .ma-tree-branches::before {
+    content: "";
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    height: 6px;
+    border-left: 1.5px solid #8fa9be;
+  }
+  .ma-tree-branches::after {
+    content: "";
+    position: absolute;
+    top: -6px;
+    left: 16.5%;
+    right: 16.5%;
+    border-top: 1.5px solid #8fa9be;
+  }
+  .ma-tenant-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+  }
+  .ma-tenant-col::before {
+    content: "";
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    height: 6px;
+    border-left: 1.5px solid #8fa9be;
+  }
+  .ma-tenant-box {
+    width: 100%;
+    border-radius: 7px;
+    padding: 5px 3px;
+    text-align: center;
+    font-size: 8.8px;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+  .ma-tenant-box small { display: block; font-size: 7.6px; font-weight: 600; opacity: 0.85; }
+  .ma-tenant-box.t1 { background: #dcf4e8; color: var(--g-dark, #006b49); border: 1px solid #a8dfc7; }
+  .ma-tenant-box.t2 { background: #e3f0fa; color: var(--b, #005baa); border: 1px solid #b6d4ec; }
+  .ma-tenant-box.t3 { background: #eaf0f6; color: var(--n, #102f4a); border: 1px solid #c4d3e1; }
+  .ma-tree-down {
+    font-size: 10px;
+    color: var(--g, #008b62);
+    line-height: 1.1;
+    margin: 1px 0;
+    font-weight: 800;
+  }
+  .ma-ws-box {
+    width: 100%;
+    background: #ffffff;
+    border: 1px solid var(--line, #dce6ee);
+    border-radius: 6px;
+    padding: 4px 2px;
+    text-align: center;
+    font-size: 8.4px;
+    font-weight: 700;
+    color: var(--n, #102f4a);
+    line-height: 1.2;
+  }
+  .ma-ws-box small { display: block; font-size: 7.3px; font-weight: 400; color: var(--muted, #586e81); }
+
+  /* Key Flows */
+  .ma-flows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5.5px;
+  }
+  .ma-flows li {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    font-size: 9.6px;
+    line-height: 1.38;
+    color: var(--ink, #203c50);
+  }
+  .ma-flow-num {
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: var(--g, #008b62);
+    color: #ffffff;
+    font-size: 9.5px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    margin-top: 1px;
+  }
+  .ma-flows li:nth-child(odd) .ma-flow-num { background: var(--b, #005baa); }
+  .ma-flows li b { color: var(--n, #102f4a); }
+
+  /* Abstraction & Extensibility */
+  .ma-ext-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: auto;
+  }
+  .ma-ext-item {
+    background: #f8fbfd;
+    border: 1px solid var(--line, #dce6ee);
+    border-radius: 8px;
+    padding: 7px;
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .ma-ext-item svg { width: 16px; height: 16px; flex: none; margin-top: 1px; color: var(--b, #005baa); }
+  .ma-ext-item:nth-child(even) svg { color: var(--g, #008b62); }
+  .ma-ext-item b { display: block; font-size: 9.6px; color: var(--n, #102f4a); line-height: 1.25; }
+  .ma-ext-item small { display: block; font-size: 8.2px; color: var(--muted, #586e81); line-height: 1.3; margin-top: 2px; }
+
+  /* Responsive */
+  @media (max-width: 1050px) {
+    .ma-grid { grid-template-columns: 1fr; }
+    .ma-ctrl-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .ma-data-grid, .ma-endpoints-row { grid-template-columns: 1fr; }
+    .ma-infra-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media print {
+    .ma-board { box-shadow: none; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  }
+</style>
+
+<div class="ma-board" role="region" aria-label="Matrika Cloud Connectivity Platform High-Level Architecture">
+  <!-- Top Header -->
+  <div class="ma-header">
+    <div class="ma-logo">
+      <svg width="32" height="26" viewBox="0 0 36 28" fill="none" aria-hidden="true">
+        <path d="M4 24L11 5L18 19L25 5L32 24" stroke="url(#maBrandGrad)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <defs>
+          <linearGradient id="maBrandGrad" x1="4" y1="5" x2="32" y2="24" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#005baa"/>
+            <stop offset="1" stop-color="#008b62"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <div class="ma-logo-text">matri<span>ka</span><i class="ma-logo-dot"></i></div>
+    </div>
+    <div class="ma-title-wrap">
+      <h2>Cloud Connectivity Platform (SaaS)</h2>
+      <p>Secure Connectivity, Exposure, and Remote Access for Teams</p>
+    </div>
+  </div>
+
+  <!-- 3-Column Body -->
+  <div class="ma-grid">
+    <!-- ========== LEFT COLUMN ========== -->
+    <div class="ma-col">
+      <div class="ma-card">
+        <div class="ma-card-head">
+          <span class="ma-accent-bar"></span>
+          <span>What It Is</span>
+        </div>
+        <p class="ma-what-text">
+          A cloud-native, multi-tenant platform that provides secure private networking, service exposure, and remote access for teams and organizations.
+        </p>
+      </div>
+
+      <div class="ma-card grow">
+        <div class="ma-card-head">
+          <svg class="ma-ico" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+          <span>Core Capabilities</span>
+        </div>
+        <div class="ma-cap-list">
+          <div class="ma-cap-item">
+            <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M10.5 7.2L6.5 15.8M13.5 7.2l4 8.6M7.5 18h9"/></svg>
+            <div><b>Private Network (Mesh)</b><span>Secure, team-based connectivity</span></div>
+          </div>
+          <div class="ma-cap-item">
+            <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 3l9 4.5-9 4.5L3 7.5 12 3z"/><path d="M3 12l9 4.5 9-4.5M3 16.5L12 21l9-4.5"/></svg>
+            <div><b>Service Exposure</b><span>Public or private access to local services (HTTP/TCP/...)</span></div>
+          </div>
+          <div class="ma-cap-item">
+            <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M4 8h15m0 0l-4-4m4 4l-4 4M20 16H5m0 0l4-4m-4 4l4 4"/></svg>
+            <div><b>Gateway &amp; Routing</b><span>Intelligent traffic routing and policy control</span></div>
+          </div>
+          <div class="ma-cap-item">
+            <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+            <div><b>Remote Access</b><span>Remote desktop, terminal, and file transfer</span></div>
+          </div>
+          <div class="ma-cap-item">
+            <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>
+            <div><b>Monitoring &amp; Analytics</b><span>Real-time visibility and usage insights</span></div>
+          </div>
+          <div class="ma-cap-item">
+            <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 19a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.2"/><path d="M16 14a4.5 4.5 0 0 1 5 4.5"/></svg>
+            <div><b>Multi-Tenant SaaS</b><span>Isolated and scalable for multiple organizations</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== CENTER COLUMN ========== -->
+    <div class="ma-col">
+      <div class="ma-arch-shell">
+        <div class="ma-card-head" style="margin-bottom:2px;">
+          <svg class="ma-ico n" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>System Architecture <span class="ma-sub">(High-Level)</span></span>
+        </div>
+
+        <!-- 1. Control Plane -->
+        <div class="ma-plane control">
+          <div class="ma-card-head" style="margin-bottom:7px;font-size:11.5px;">
+            <svg class="ma-ico" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/></svg>
+            <span>Control Plane <span class="ma-sub">(Management &amp; Orchestration)</span></span>
+          </div>
+          <div class="ma-ctrl-grid">
+            <div class="ma-mini-box">
+              <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3"/></svg>
+              <b>API Gateway</b>
+              <small>(Tenant Aware)</small>
+            </div>
+            <div class="ma-mini-box">
+              <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/></svg>
+              <b>Identity &amp; Access</b>
+              <small>(SSO, RBAC)</small>
+            </div>
+            <div class="ma-mini-box">
+              <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 3l8 4.5-8 4.5-8-4.5L12 3z"/><path d="M4 12l8 4.5 8-4.5M4 16.5L12 21l8-4.5"/></svg>
+              <b>Tenant &amp; Workspace Service</b>
+            </div>
+            <div class="ma-mini-box">
+              <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.2"/><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="18" r="2.2"/><path d="M10.8 7L6.2 16M13.2 7l4.6 9"/></svg>
+              <b>Network Orchestrator</b>
+              <small>(Mesh, Routes, Policies)</small>
+            </div>
+            <div class="ma-mini-box">
+              <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="6" rx="1.5"/><rect x="4" y="14" width="16" height="6" rx="1.5"/><circle cx="8" cy="7" r="0.8"/><circle cx="8" cy="17" r="0.8"/></svg>
+              <b>Resource Service</b>
+              <small>(Devices, Services, Tunnels)</small>
+            </div>
+            <div class="ma-mini-box">
+              <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M5 19v-6M11 19V5M17 19v-9M3 19h18"/></svg>
+              <b>Observability</b>
+              <small>(Metrics, Logs, Traces)</small>
+            </div>
+            <div class="ma-mini-box">
+              <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg>
+              <b>Billing &amp; Usage</b>
+              <small>(Plans, Quotas)</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bidirectional Arrows -->
+        <div class="ma-channel-row">
+          <div class="ma-channel">
+            <span class="ma-arrow-pill">↓</span>
+            <div>Configuration &amp; Policies<span>(Secure Channel)</span></div>
+          </div>
+          <div class="ma-channel">
+            <span class="ma-arrow-pill g">↑</span>
+            <div>Status, Telemetry &amp; Usage<span>(Secure Channel)</span></div>
+          </div>
+        </div>
+
+        <!-- 2. Data Plane -->
+        <div class="ma-plane data">
+          <div class="ma-card-head" style="margin-bottom:7px;font-size:11.5px;">
+            <svg class="ma-ico g" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 3l9 4.5-9 4.5L3 7.5 12 3z"/><path d="M3 12l9 4.5 9-4.5M3 16.5L12 21l9-4.5"/></svg>
+            <span>Data Plane <span class="ma-sub">(Connectivity &amp; Traffic)</span></span>
+          </div>
+          <div class="ma-data-grid">
+            <!-- Edge & Relay Network -->
+            <div class="ma-subpanel">
+              <div class="ma-subpanel-head">
+                <svg class="ma-ico g" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+                <div>Edge &amp; Relay Network<small>(Global, Scalable)</small></div>
+              </div>
+              <div class="ma-edge-nodes">
+                <div class="ma-edge-node">
+                  <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 4v16M4 12h5m0 0l-2-2m2 2l-2 2M20 12h-5m0 0l2-2m-2 2l2 2"/></svg>
+                  <b>STUN / TURN</b>
+                  <small>(NAT Traversal)</small>
+                </div>
+                <div class="ma-edge-node">
+                  <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="6" rx="1.5"/><rect x="4" y="14" width="16" height="6" rx="1.5"/></svg>
+                  <b>Relay Nodes</b>
+                  <small>(Traffic Fallback)</small>
+                </div>
+                <div class="ma-edge-node">
+                  <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="4" y="12" width="16" height="8" rx="1.5"/><path d="M12 12V5M8 8l4-3 4 3"/></svg>
+                  <b>Gateway Nodes</b>
+                  <small>(Exposure &amp; Routing)</small>
+                </div>
+              </div>
+            </div>
+
+            <!-- Connectivity Fabric -->
+            <div class="ma-subpanel">
+              <div class="ma-subpanel-head">
+                <svg class="ma-ico g" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.2"/><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="18" r="2.2"/><path d="M10.8 7L6.2 16M13.2 7l4.6 9M7.2 18h9.6"/></svg>
+                <div>Connectivity Fabric</div>
+              </div>
+              <ul class="ma-checks">
+                <li>Secure Tunnel (Encrypted)</li>
+                <li>P2P (Direct when possible)</li>
+                <li>Relay (When needed)</li>
+                <li>Service Proxy / Ingress</li>
+                <li>Traffic Inspection (Optional)</li>
+              </ul>
+            </div>
+
+            <!-- Service Exposure -->
+            <div class="ma-subpanel">
+              <div class="ma-subpanel-head">
+                <svg class="ma-ico g" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .8-7.9A5.5 5.5 0 0 0 7.2 8.5 3.5 3.5 0 0 0 7 18z"/></svg>
+                <div>Service Exposure</div>
+              </div>
+              <div class="ma-exp-list">
+                <div class="ma-exp-row">
+                  <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/></svg>
+                  <span>HTTP / HTTPS</span>
+                </div>
+                <div class="ma-exp-row">
+                  <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M5 9h14l-3-3M19 15H5l3 3"/></svg>
+                  <span>TCP / UDP</span>
+                </div>
+                <div class="ma-exp-row">
+                  <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 12h10"/></svg>
+                  <span>Private DNS</span>
+                </div>
+                <div class="ma-exp-row">
+                  <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.2 1.2"/><path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.2-1.2"/></svg>
+                  <span>Custom Domains</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Agents & Clients -->
+        <div class="ma-endpoints-row">
+          <div class="ma-ep-card">
+            <div class="ma-card-head" style="margin-bottom:6px;font-size:11px;">
+              <svg class="ma-ico n" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 2l8 4.5v11L12 22l-8-4.5v-11L12 2z"/><path d="M12 22V12M20 6.5L12 12 4 6.5"/></svg>
+              <span>Agents <span class="ma-sub">(On Devices)</span></span>
+            </div>
+            <div class="ma-ep-body">
+              <div class="ma-os-badges" aria-label="Supported Platforms">
+                <span class="ma-os-pill" title="Windows"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M3 5.5L10.5 4.4V11.5H3V5.5ZM11.5 4.2L21 2.8V11.5H11.5V4.2ZM3 12.5H10.5V19.6L3 18.5V12.5ZM11.5 12.5H21V21.2L11.5 19.8V12.5Z"/></svg></span>
+                <span class="ma-os-pill" title="macOS / Desktop"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg></span>
+                <span class="ma-os-pill" title="Linux / Terminal"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M4 17l6-6-6-6M12 19h8"/></svg></span>
+                <span class="ma-os-pill" title="Cloud / Containers"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .8-7.9A5.5 5.5 0 0 0 7.2 8.5 3.5 3.5 0 0 0 7 18z"/></svg></span>
+              </div>
+              <ul class="ma-checks">
+                <li>Join Private Network</li>
+                <li>Expose Local Services</li>
+                <li>Remote Access (RDP/VNC/SSH)</li>
+                <li>File Transfer</li>
+                <li>Telemetry &amp; Health</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="ma-tunnel-link">
+            <div class="ma-tunnel-line">
+              <span class="ma-lock-badge" aria-hidden="true">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+              </span>
+            </div>
+            <b>Encrypted Connectivity</b>
+            <small>(End-to-End / Mutual TLS)</small>
+          </div>
+
+          <div class="ma-ep-card">
+            <div class="ma-card-head" style="margin-bottom:6px;font-size:11px;">
+              <svg class="ma-ico n" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+              <span>Clients <span class="ma-sub">(Web &amp; Desktop)</span></span>
+            </div>
+            <div class="ma-ep-body">
+              <div class="ma-os-badges" aria-label="Client Apps">
+                <span class="ma-os-pill" title="Web Console"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg></span>
+                <span class="ma-os-pill" title="Admin &amp; Team"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span>
+              </div>
+              <ul class="ma-checks">
+                <li>Management Console</li>
+                <li>Remote Desktop / Terminal</li>
+                <li>File Transfer</li>
+                <li>Service Access (Tunnels)</li>
+                <li>Monitoring &amp; Analytics</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Infrastructure Layer -->
+        <div class="ma-plane infra" style="margin-top:auto;">
+          <div class="ma-card-head" style="margin-bottom:7px;font-size:11.5px;">
+            <svg class="ma-ico n" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .8-7.9A5.5 5.5 0 0 0 7.2 8.5 3.5 3.5 0 0 0 7 18z"/></svg>
+            <span>Infrastructure Layer <span class="ma-sub">(Cloud-Native)</span></span>
+          </div>
+          <div class="ma-infra-grid">
+            <div class="ma-infra-item">
+              <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/><circle cx="12" cy="12" r="3"/></svg>
+              <b>Container Orchestration</b>
+              <small>(Scalable &amp; HA)</small>
+            </div>
+            <div class="ma-infra-item">
+              <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.2"/><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="18" r="2.2"/><path d="M10.8 7L6.2 16M13.2 7l4.6 9"/></svg>
+              <b>Service Mesh / Networking</b>
+            </div>
+            <div class="ma-infra-item">
+              <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="7" ry="2.5"/><path d="M5 5v14c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V5M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></svg>
+              <b>Storage</b>
+              <small>(Config, Metadata, Files)</small>
+            </div>
+            <div class="ma-infra-item">
+              <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M4 12c2-4 5-4 8 0s6 4 8 0M4 17c2-4 5-4 8 0s6 4 8 0"/></svg>
+              <b>Message Bus</b>
+              <small>(Events &amp; Automation)</small>
+            </div>
+            <div class="ma-infra-item">
+              <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 3l8 4.5-8 4.5-8-4.5L12 3z"/><path d="M4 12l8 4.5 8-4.5"/></svg>
+              <b>Cache</b>
+              <small>(High-Performance)</small>
+            </div>
+            <div class="ma-infra-item">
+              <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/></svg>
+              <b>Database</b>
+              <small>(Multi-Tenant)</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== RIGHT COLUMN ========== -->
+    <div class="ma-col">
+      <!-- Multi-Tenancy Design -->
+      <div class="ma-card">
+        <div class="ma-card-head">
+          <svg class="ma-ico g" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 3l9 4.5-9 4.5L3 7.5 12 3z"/><path d="M3 12l9 4.5 9-4.5M3 16.5L12 21l9-4.5"/></svg>
+          <span>Multi-Tenancy Design</span>
+        </div>
+        <div class="ma-tree-top">Platform (SaaS)</div>
+        <div class="ma-tree-branches">
+          <div class="ma-tenant-col">
+            <div class="ma-tenant-box t1">Tenant A<small>(Organization)</small></div>
+            <div class="ma-tree-down">↓</div>
+            <div class="ma-ws-box">Workspaces<small>(Teams/Projects)</small></div>
+          </div>
+          <div class="ma-tenant-col">
+            <div class="ma-tenant-box t2">Tenant B<small>(Organization)</small></div>
+            <div class="ma-tree-down">↓</div>
+            <div class="ma-ws-box">Workspaces<small>(Teams/Projects)</small></div>
+          </div>
+          <div class="ma-tenant-col">
+            <div class="ma-tenant-box t3">Tenant C<small>(Organization)</small></div>
+            <div class="ma-tree-down">↓</div>
+            <div class="ma-ws-box">Workspaces<small>(Teams/Projects)</small></div>
+          </div>
+        </div>
+        <ul class="ma-checks">
+          <li>Logical isolation of data, network, and resources</li>
+          <li>Tenant-aware access control (RBAC)</li>
+          <li>Per-tenant policies, quotas, and billing</li>
+          <li>Scalable and secure by design</li>
+        </ul>
+      </div>
+
+      <!-- Key Flows -->
+      <div class="ma-card">
+        <div class="ma-card-head">
+          <svg class="ma-ico" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H13a3 3 0 0 0 3-3V8.5"/></svg>
+          <span>Key Flows</span>
+        </div>
+        <ol class="ma-flows">
+          <li><span class="ma-flow-num">1</span><div><b>Onboarding:</b> Create organization/workspace, invite members</div></li>
+          <li><span class="ma-flow-num">2</span><div><b>Agent Enrollment:</b> Install agent, authenticate, join network</div></li>
+          <li><span class="ma-flow-num">3</span><div><b>Connectivity:</b> Establish secure tunnel (P2P or via relay)</div></li>
+          <li><span class="ma-flow-num">4</span><div><b>Service Exposure:</b> Publish local service to a secure endpoint</div></li>
+          <li><span class="ma-flow-num">5</span><div><b>Remote Access:</b> Connect to device (desktop, terminal, files)</div></li>
+          <li><span class="ma-flow-num">6</span><div><b>Observability:</b> Monitor traffic, sessions, and usage per tenant</div></li>
+        </ol>
+      </div>
+
+      <!-- Abstraction & Extensibility -->
+      <div class="ma-card grow">
+        <div class="ma-card-head">
+          <svg class="ma-ico g" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M11 4a2 2 0 1 1 4 0v2h3a2 2 0 0 1 2 2v3h-2a2 2 0 1 0 0 4h2v3a2 2 0 0 1-2 2h-3v-2a2 2 0 1 0-4 0v2H6a2 2 0 0 1-2-2v-3h2a2 2 0 1 0 0-4H4V8a2 2 0 0 1 2-2h5V4z"/></svg>
+          <span>Abstraction &amp; Extensibility</span>
+        </div>
+        <div class="ma-ext-grid">
+          <div class="ma-ext-item">
+            <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.2 1.2"/><path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.2-1.2"/></svg>
+            <div><b>Transport Layer</b><small>(Pluggable: e.g., WireGuard, QUIC, etc.)</small></div>
+          </div>
+          <div class="ma-ext-item">
+            <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/></svg>
+            <div><b>Access &amp; Auth</b><small>(Pluggable: e.g., OAuth, OIDC, SAML, etc.)</small></div>
+          </div>
+          <div class="ma-ext-item">
+            <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="7" ry="2.5"/><path d="M5 5v14c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V5"/></svg>
+            <div><b>Storage Layer</b><small>(Pluggable: e.g., S3, MinIO, etc.)</small></div>
+          </div>
+          <div class="ma-ext-item">
+            <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M5 19v-6M11 19V5M17 19v-9M3 19h18"/></svg>
+            <div><b>Observability</b><small>(Pluggable: e.g., Prometheus, OpenTelemetry, etc.)</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
