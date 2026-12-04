@@ -2,13 +2,15 @@ import { Suspense, lazy } from 'react';
 import { Topbar } from './components/Topbar';
 import CoverTeamSection from './sections/CoverTeamSection';
 
-// Code-split pages 2–11 so the initial bundle loads instantly
+// Code-split pages 2–13 so the initial bundle loads instantly
 const ProblemSection = lazy(() => import('./sections/ProblemSection'));
 const UseCasesSection = lazy(() => import('./sections/UseCasesSection'));
 const ResearchEvidenceSection = lazy(() => import('./sections/ResearchEvidenceSection'));
 const ProposedSolutionSection = lazy(() => import('./sections/ProposedSolutionSection'));
 const ApproachesMarketSection = lazy(() => import('./sections/ApproachesMarketSection'));
-const RationaleProcessSection = lazy(() => import('./sections/RationaleProcessSection'));
+const SolutionRationaleSection = lazy(() => import('./sections/SolutionRationaleSection'));
+const DesignProcessSection = lazy(() => import('./sections/DesignProcessSection'));
+const DesignPrototypesSection = lazy(() => import('./sections/DesignPrototypesSection'));
 const ArchitectureDemoSection = lazy(() => import('./sections/ArchitectureDemoSection'));
 const BusinessModelSection = lazy(() => import('./sections/BusinessModelSection'));
 const ScalabilitySection = lazy(() => import('./sections/ScalabilitySection'));
@@ -46,7 +48,15 @@ export default function App() {
         </Suspense>
 
         <Suspense fallback={<PageFallback />}>
-          <RationaleProcessSection />
+          <SolutionRationaleSection />
+        </Suspense>
+
+        <Suspense fallback={<PageFallback />}>
+          <DesignProcessSection />
+        </Suspense>
+
+        <Suspense fallback={<PageFallback />}>
+          <DesignPrototypesSection />
         </Suspense>
 
         <Suspense fallback={<PageFallback />}>

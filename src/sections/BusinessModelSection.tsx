@@ -7,7 +7,7 @@ export default function BusinessModelSection() {
     <PageShell
       id="n11"
       dataSource="p8+p7"
-      pageNumber={9}
+      pageNumber={11}
       headerSubtitle="مخاطبان هدف، مدل اقتصادی و شاخص‌های موفقیت"
     >
       <div className="sectionlabel">07 / TARGET USERS &amp; BUSINESS MODEL</div>

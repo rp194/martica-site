@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
-import { FOOTER_TITLE } from '../data/navigation';
+import { FOOTER_TITLE, TOTAL_PAGES } from '../data/navigation';
+
+const TOTAL_PAGES_FA = TOTAL_PAGES.toLocaleString('fa-IR');
 
 interface PageShellProps {
   id: string;
@@ -31,7 +33,9 @@ export function PageShell({
       </div>
       <div className="page-footer">
         <span>{FOOTER_TITLE}</span>
-        <span className="pf-num">صفحه {pageNumber} از ۱۱</span>
+        <span className="pf-num">
+          صفحه {pageNumber} از {TOTAL_PAGES_FA}
+        </span>
       </div>
     </section>
   );

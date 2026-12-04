@@ -6,7 +6,7 @@ export default function ScalabilitySection() {
     <PageShell
       id="n12"
       dataSource="p4"
-      pageNumber={10}
+      pageNumber={12}
       headerSubtitle="جداسازی چندمستاجری، امنیت و توسعه‌پذیری"
     >
       <div className="sectionlabel">08 / SCALABILITY VISION</div>

@@ -1471,25 +1471,21 @@ ul.clean li {
   display: none;
 }
 
-/* Page 7: Solution Rationale & Design Process (#n07) — Seamless multi-part flow */
-section#n07.page {
+/* Pages 7–9: Solution Rationale (#n07), Design Process (#n07b), UI Prototypes (#n07c) */
+section#n07.page,
+section#n07b.page,
+section#n07c.page {
   height: auto;
   min-height: 297mm;
   overflow: visible;
 }
 
-#n07 .section-part-divider {
-  border: 0;
-  border-top: 1.5px dashed #c7dce9;
-  margin: 18px 0 14px;
-}
-
-#n07 .accent-green-ltr {
+#n07b .accent-green-ltr {
   font-weight: 700;
   color: var(--g);
 }
 
-#n07 .edge-states-heading {
+#n07c .edge-states-heading {
   margin-top: 10px;
 }
 
@@ -1505,11 +1501,11 @@ section#n07.page {
   width: 30%;
 }
 
-#n07 .col-w-16 {
+#n07b .col-w-16 {
   width: 16%;
 }
 
-#n07 .col-w-21 {
+#n07b .col-w-21 {
   width: 21%;
 }
 
@@ -2696,6 +2692,8 @@ section#n08.page {
   }
 
   section#n07.page,
+  section#n07b.page,
+  section#n07c.page,
   section#n08.page {
     height: auto !important;
     min-height: 297mm !important;

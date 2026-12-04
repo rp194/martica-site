@@ -7,7 +7,7 @@ export default function ArchitectureDemoSection() {
     <PageShell
       id="n08"
       dataSource="p4+architecture board"
-      pageNumber={8}
+      pageNumber={10}
       headerSubtitle="معماری کلان و نمونه تعاملی"
     >
       <div className="sectionlabel">06 / ARCHITECTURE — 6.1</div>
